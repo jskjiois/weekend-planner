@@ -1,0 +1,32 @@
+name: weekend-planner
+services:
+  db:
+    image: postgres:17-alpine
+    environment: {POSTGRES_DB: weekend, POSTGRES_USER: weekend, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U weekend -d weekend"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  web:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        WORKDIR /app
+        COPY requirements.txt .
+        RUN pip install --no-cache-dir -r requirements.txt
+        COPY main.py index.html ./
+        RUN useradd --create-home appuser
+        USER appuser
+        EXPOSE 8000
+        CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://weekend:${POSTGRES_PASSWORD}@db:5432/weekend
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports: ["${APP_BIND:-127.0.0.1}:8000:8000"]
+    depends_on: {db: {condition: service_healthy}}
+    restart: unless-stopped
+volumes: {pgdata: {}}

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мой выходной</title><style>:root{font-family:Verdana,Geneva,sans-serif;color:#26372f;background:#f6f7f2;color-scheme:light;font-size:16px;--accent:#355e44;--muted:#657167;--border:#dce2d9;}*{box-sizing:border-box;border-radius:0;}body{margin:0;}header{max-width:1100px;margin:auto;padding:24px;display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--border);}.brand{font-size:22px;font-weight:700;text-decoration:none;color:#355e44;margin-right:auto;}#account{font-size:14px;color:var(--muted);}main{max-width:1000px;margin:auto;padding:0 24px;}.intro{padding:32px 0 24px;}h1{font-size:clamp(26px,4vw,34px);line-height:1.18;letter-spacing:-.5px;margin:16px 0;}h2{font-size:23px;margin:0 0 10px;}p{color:var(--muted);line-height:1.6;margin:8px 0 18px;}.card{background:#ffffff;border:1px solid var(--border);border-top:2px solid #cbd4c8;padding:26px;margin-bottom:20px;}.auth{max-width:440px;margin:0 auto 50px;}form{display:grid;gap:18px;}label{display:grid;gap:7px;font-size:14px;font-weight:600;}input{width:100%;min-width:0;border:1px solid #bbc7b9;padding:11px 12px;font:inherit;font-weight:400;color:inherit;background:#ffffff;}input::placeholder{color:#737b72;}input:focus{outline:2px solid #355e44;outline-offset:1px;}button{border:1px solid transparent;padding:11px 17px;background:#355e44;color:white;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s;}button:hover{background:#294c35;}button:focus-visible,a:focus-visible{outline:2px solid #923d32;outline-offset:3px;}button:disabled{opacity:.5;cursor:wait;}.secondary{background:#edf1e9;color:#35513c;border-color:#cbd4c8;}.secondary:hover{background:#dce6d7;}.link{background:transparent;color:#355e44;padding:0;margin-top:22px;font-weight:400;text-align:left;text-decoration:underline;}.link:hover{background:transparent;text-decoration:underline;}.danger{background:#fff0ec;color:#943e31;border-color:#d7b5aa;}.danger:hover{background:#f4dcd4;}small{font-size:12px;color:var(--muted);line-height:1.5;}.section-head,.plan-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px;}.section-head p{margin:0;}.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}.plan-head h2{font-size:21px;}.date{display:block;color:#69766b;font-size:14px;margin-bottom:7px;}.budget{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;background:#f3f6ef;border:1px solid #dce2d9;padding:16px;font-size:14px;color:var(--muted);margin-bottom:18px;}.budget strong{display:block;font-size:20px;margin-top:4px;color:#26372f;}.over,.budget strong.over{color:#923d32;}.event{display:grid;grid-template-columns:115px 1fr auto;gap:16px;align-items:center;padding:17px 0;border-top:1px solid var(--border);}.event p{font-size:14px;margin:4px 0 0;}.event .actions{grid-column:2 / -1;justify-content:flex-start;}.event button{padding:6px 10px;font-size:12px;}.event time{font-size:14px;color:#4e7056;}.empty{text-align:center;padding:30px;color:var(--muted);}#message{position:sticky;top:12px;z-index:3;padding:14px 18px;border:1px solid #aabda1;background:#e9f3e3;color:#2c5533;}#message.error{background:#fff0ec;border-color:#dbb5a9;color:#953f31;}dialog{border:1px solid #b8c5b5;border-top:3px solid var(--accent);background:#ffffff;padding:28px;width:min(450px,calc(100% - 30px));color:inherit;max-height:90vh;overflow:auto;}dialog::backdrop{background:#172c2277;}.row{display:flex;gap:14px;}.row label{width:50%;}footer{text-align:center;font-size:12px;color:#69766b;padding:40px 20px;}[hidden]{display:none !important;}@media (max-width:600px){header{padding:18px;}.intro{padding-top:34px;}.section-head,.plan-head{align-items:flex-start;flex-direction:column;}.card{padding:18px;}.event{grid-template-columns:90px 1fr;gap:10px;}.event > strong{grid-column:2;}.budget{gap:12px;padding:12px;font-size:11px;}.budget strong{font-size:14px;overflow-wrap:anywhere;}#account{max-width:100px;overflow:hidden;text-overflow:ellipsis;}}</style>
+</head>
+<body>
+<header><a href="/" class="brand">Мой выходной</a><span id="account"></span><button id="logout" hidden>Выйти</button></header>
+<main>
+  <section class="intro"><h1>Планы на выходные</h1><p>Мероприятия, места и расходы на день.</p></section>
+  <p id="message" role="status" aria-live="polite" hidden></p>
+  <section id="auth" class="card auth">
+    <h2 id="auth-title">Вход в аккаунт</h2><p id="auth-description">Войдите, чтобы открыть свои планы.</p>
+    <form id="auth-form">
+      <label>Логин<input name="username" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9_]+" autocomplete="username" ></label>
+      <small id="login-hint" hidden>3–32 символа: латинские буквы, цифры и _</small>
+      <label>Пароль<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="current-password" ></label>
+      <button type="submit" id="auth-submit">Войти</button>
+    </form>
+    <button id="auth-switch" class="link">Нет аккаунта? Зарегистрироваться</button>
+  </section>
+  <section id="workspace" hidden>
+    <div class="section-head"><div><h2>Мои планы</h2></div><button id="new-plan">+ Новый план</button></div>
+    <div id="plans"></div>
+  </section>
+</main>
+<footer>Планировщик выходного дня</footer>
+<dialog id="plan-dialog"><form id="plan-form">
+  <h2 id="plan-heading">Новый план</h2>
+  <label>Название<input name="title" required maxlength="100" placeholder="Планы на субботу"></label>
+  <label>Дата<input name="day" type="date" required></label>
+  <label>Бюджет, ₽<input name="budget" type="number" required min="0" max="99999999" step="0.01" value="0"></label>
+  <div class="actions"><button type="button" class="secondary" data-close>Отмена</button><button>Сохранить</button></div>
+</form></dialog>
+<dialog id="event-dialog"><form id="event-form">
+  <h2 id="event-heading">Добавить мероприятие</h2>
+  <label>Название мероприятия<input name="title" required maxlength="100" placeholder="Завтрак в кафе"></label>
+  <label>Место<input name="place" required maxlength="150" placeholder="Название или адрес"></label>
+  <div class="row"><label>Начало<input name="start_time" type="time" required></label><label>Окончание<input name="end_time" type="time" required></label></div>
+  <label>Стоимость, ₽<input name="cost" type="number" required min="0" max="99999999" step="0.01" value="0"></label>
+  <small>Время указывается в пределах одного дня. Мероприятия не должны пересекаться.</small>
+  <div class="actions"><button type="button" class="secondary" data-close>Отмена</button><button>Сохранить</button></div>
+</form></dialog>
+<script>
+const $ = s => document.querySelector(s);
+let registering = false;
+const money = value => new Intl.NumberFormat('ru-RU', {style:'currency',currency:'RUB'}).format(value);
+function message(text, error = false) {
+  const dialog = document.querySelector('dialog[open] form');
+  if (dialog && error) {
+    let note = dialog.querySelector('[role="alert"]');
+    if (!note) { note = document.createElement('p'); note.className='over'; note.setAttribute('role','alert'); dialog.prepend(note); }
+    note.textContent = text;
+  }
+  $('#message').textContent = text;
+  $('#message').className = error ? 'error' : '';
+  $('#message').hidden = false;
+}
+async function api(path, method = 'GET', data) {
+  const response = await fetch('/api' + path, {method, headers: data ? {'Content-Type':'application/json'} : {}, body: data ? JSON.stringify(data) : undefined});
+  if (response.status === 204) return;
+  const result = await response.json();
+  if (!response.ok) {
+    if (response.status === 401 && !['/login','/me'].includes(path)) showUser(null);
+    throw new Error(typeof result.detail === 'string' ? result.detail : 'Проверьте введённые данные');
+  }
+  return result;
+}
+function handle(selector, callback) {
+  $(selector).addEventListener('submit', async e => {
+    e.preventDefault();
+    const button = e.target.querySelector('button:not([type="button"])');
+    button.disabled = true;
+    try { await callback(Object.fromEntries(new FormData(e.target))); }
+    catch (err) { message(err.message, true); }
+    finally { button.disabled = false; }
+  });
+}
+function showUser(user) {
+  $('#auth').hidden = !!user; $('#workspace').hidden = !user;
+  $('#logout').hidden = !user; $('#account').textContent = user?.username || '';
+  if (!user) {plans=[];$('#plans').replaceChildren();}
+}
+$('#auth-switch').onclick = () => {
+  registering = !registering;
+  $('#auth-form').elements.username.placeholder = registering ? 'Например, alex_123' : '';
+  $('#auth-form').elements.password.placeholder = registering ? 'Не менее 8 символов' : '';
+  $('#login-hint').hidden = !registering;
+  $('#auth-description').textContent = registering ? 'Создайте аккаунт, чтобы сохранять планы.' : 'Войдите, чтобы открыть свои планы.';
+  $('#message').hidden = true;
+  $('#auth-title').textContent = registering ? 'Создать аккаунт' : 'Вход в аккаунт';
+  $('#auth-submit').textContent = registering ? 'Зарегистрироваться' : 'Войти';
+  $('#auth-switch').textContent = registering ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
+  $('#auth-form').elements.password.autocomplete = registering ? 'new-password' : 'current-password';
+};
+handle('#auth-form', async data => {
+  if (registering) { await api('/register','POST',data); $('#auth-switch').click(); message('Аккаунт создан. Теперь войдите.'); }
+  else { showUser(await api('/login','POST',data)); $('#message').hidden = true; await loadPlans(); }
+  $('#auth-form').elements.password.value = '';
+});
+$('#logout').onclick = async () => {
+  try { await api('/logout','POST'); showUser(null); message('Вы вышли из аккаунта.'); }
+  catch (err) { message(err.message,true); }
+};
+const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const actions = (pid,eid='') => `<div class="actions"><button class="secondary" data-action="edit" data-plan="${pid}" data-event="${eid}">Изменить</button><button class="danger" data-action="delete" data-plan="${pid}" data-event="${eid}">Удалить</button></div>`;
+let plans = [];
+async function loadPlans() {
+  plans = await api('/plans');
+  $('#plans').innerHTML = plans.map(p => `<article class="card">
+    <div class="plan-head"><div><span class="date">${new Date(p.day+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span><h2>${escape(p.title)}</h2></div>${actions(p.id)}</div>
+    <div class="budget">${[['Бюджет',p.budget],['Расходы',p.total],['Остаток',p.remaining]].map(([label,value])=>`<div>${label}<strong class="${Number(value)<0?'over':''}">${money(value)}</strong></div>`).join('')}</div>
+    ${Number(p.remaining)<0?'<p class="over">Бюджет превышен. Можно изменить лимит или расходы.</p>':''}
+    ${p.events.length ? p.events.map(e=>`<div class="event"><time>${escape(e.start_time)}–${escape(e.end_time)}</time><div><b>${escape(e.title)}</b><p>${escape(e.place)}</p></div><strong>${money(e.cost)}</strong>${actions(p.id,e.id)}</div>`).join('') : '<p>В этом плане пока нет мероприятий.</p>'}
+    <button class="secondary" data-action="add" data-plan="${p.id}">+ Мероприятие</button>
+  </article>`).join('') || '<div class="card empty">Планов пока нет.</div>';
+}
+$('#plans').onclick = async e => {
+  const b=e.target.closest('[data-action]');
+  if(!b) return;
+  const p=plans.find(p=>p.id===Number(b.dataset.plan)), event=p.events.find(e=>e.id===Number(b.dataset.event));
+  if(b.dataset.action==='add') return openEditor('event',{},p.id);
+  if(b.dataset.action==='edit') return openEditor(event?'event':'plan',event||p,p.id);
+  if(!confirm(event?'Удалить мероприятие?':'Удалить план и все его мероприятия?')) return;
+  b.disabled=true;
+  try {await api('/plans/'+p.id+(event?'/events/'+event.id:''),'DELETE');await loadPlans();}
+  catch(err){message(err.message,true);}
+  finally{b.disabled=false;}
+};
+function openEditor(kind, item = {}, planId) {
+  const form = $('#' + kind + '-form');
+  form.querySelector('[role="alert"]')?.remove();
+  form.reset();
+  const values = kind === 'plan' ? {day:new Date().toLocaleDateString('en-CA'),budget:0,...item} : {cost:0,...item};
+  for (const key in values) if (form.elements.namedItem(key)) form.elements.namedItem(key).value = values[key];
+  form.dataset.url = (kind === 'plan' ? '/plans' : `/plans/${planId}/events`) + (item.id ? '/' + item.id : '');
+  form.dataset.method = item.id ? 'PUT' : 'POST';
+  $('#' + kind + '-heading').textContent = kind === 'plan' ? (item.id ? 'Изменить план' : 'Новый план') : (item.id ? 'Изменить мероприятие' : 'Добавить мероприятие');
+  $('#' + kind + '-dialog').showModal();
+}
+$('#new-plan').onclick = ()=>openEditor('plan');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+for (const kind of ['plan','event']) handle('#' + kind + '-form', async data => {
+  const form = $('#' + kind + '-form');
+  await api(form.dataset.url, form.dataset.method, data);
+  form.closest('dialog').close();
+  await loadPlans();
+  message(kind === 'plan' ? 'План сохранён.' : 'Мероприятие сохранено.');
+});
+(async()=>{try{showUser(await api('/me'));await loadPlans();}catch(err){showUser(null);if(err.message!=='Войдите в аккаунт')message(err.message,true);}})();
+</script>
+</body></html>
